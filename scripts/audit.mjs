@@ -1,0 +1,16 @@
+import{chromium}from'playwright-core';import fs from'fs';
+const exe=fs.readdirSync(process.env.HOME+'/.cache/ms-playwright').find(d=>d.startsWith('chromium'));
+const b=await chromium.launch({executablePath:`${process.env.HOME}/.cache/ms-playwright/${exe}/chrome-linux64/chrome`});
+const p=await b.newPage({viewport:{width:1440,height:950}});let err=0;p.on('pageerror',()=>err++);
+await p.goto('http://localhost:4210/');await p.waitForTimeout(900);
+await p.screenshot({path:'screenshots/01-home.png'});
+await p.getByRole('button',{name:'Approve'}).first().click();
+await p.locator('#gate').scrollIntoViewIfNeeded();await p.waitForTimeout(700);await p.screenshot({path:'screenshots/02-gate.png'});
+await p.getByPlaceholder(/Search/).fill('Refund');
+await p.getByRole('button',{name:/Load more/}).click().catch(()=>{});
+await p.locator('.case').first().click();
+await p.getByRole('button',{name:'Reject'}).last().click();
+await p.getByRole('button',{name:'Escalate'}).click();
+await p.locator('#proof').scrollIntoViewIfNeeded();await p.waitForTimeout(700);await p.screenshot({path:'screenshots/03-proof.png'});
+await p.setViewportSize({width:1280,height:720});await p.goto('http://localhost:4210/');await p.waitForTimeout(800);await p.screenshot({path:'screenshots/thumbnail.png'});
+console.log('audit errors',err);await b.close();
